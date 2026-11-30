@@ -126,6 +126,7 @@ development_status:
   9-7-une-seule-regle-d-atteinte-pour-le-report-et-le-bilan: backlog
   9-8-reporter-aussi-les-objectifs-sans-ticket: backlog
   9-9-voir-le-bilan-du-sprint-qu-on-vient-de-cloturer: backlog
+  9-10-cacher-un-objectif-texte-dans-son-sprint: backlog
   epic-9-retrospective: optional
 
   epic-10: done

@@ -22,6 +22,7 @@ decisions:
   - "Bilan des Sprint Goals d'un sprint fermé (Denis, 06/11/2026) : Epic 9, en lecture seule, mode texte du sprint d'abord ; issue d'un bilan manuel du board 3013 (sprints Accueil-26T3.5 à Accueil-26T4.1)."
   - "Epic 11, migration du code de GitHub vers le GitLab de l'entreprise (Denis, 25/11/2026, table ronde) : le dépôt GitHub s'est révélé public avec des données de l'entreprise ; code et site sont séparés, le domaine ne change pas sans décision ; la propriété du code reste dans l'Epic 5."
   - "Epic 9 complétée (Denis, 25/11/2026, table ronde) : terminé = dernière colonne comme le report 8.7, objectif sans ticket = Pas de données, sous-tâches comptées sous le Goal du parent, objectifs masqués retirés, objectif du texte natif absent de la propriété = Pas de données, bilan proposé en fin de clôture, report des objectifs sans ticket ; stories 9.7 à 9.9 ajoutées."
+  - "Story 9.10 ajoutée (Denis, 30/11/2026) : le masquage d'un objectif texte s'enregistre dans la propriété de son sprint (E5), exception à la lecture seule de l'Epic 9 ; Goals Atlassian et Kanban gardent la liste du board."
   - "Epic 8 terminée (Denis, 25/11/2026) : les stories de droits 8.36 à 8.39, non faites, passent dans l'Epic 12, Sprint Planning V2, renumérotées 12.1 à 12.4."
 ---
 
@@ -90,6 +91,7 @@ FR34: Le poste de travail, les agents et la documentation suivent GitLab : clone
 FR35: Si l'adresse publique du site change, toutes les références suivent (site, scripts, tests, textes Store, politique de confidentialité, vérification du site par le Store), et l'ancienne adresse redirige ou reste servie.
 FR36: Le Sprint Planning et le Sprint Board tiennent compte des droits Jira de l'utilisateur (décision du 06/11/2026) : un sprint futur non modifiable reste une source de tickets sans être préparé, l'entrée « Sprint Planning » est fermée, avec sa raison, sans le droit de gérer les sprints du board, et les gestes qu'un projet refuserait (*Schedule issues*, *Edit issues*) sont désactivés sur la carte avec leur raison ; droits indécidables : le geste part, une seule tentative.
 FR37: En mode « texte du sprint », un objectif du sprint en cours se renomme depuis le Sprint Board : il garde son identifiant et ses tickets, le texte `goal` du sprint (E8) puis sa propriété (E5) sont écrits une fois chacun, comme au renommage du Sprint Planning (Denis, 26/11/2026).
+FR38: En mode « texte du sprint », le masquage d'un objectif (œil du board) s'enregistre dans la propriété `sprintgoals.v1` de son sprint (E5) ; Goals Atlassian, Kanban et objectifs d'un sprint d'un autre board gardent la liste du board ; le bilan lit le masquage à la fermeture du sprint (Denis, 30/11/2026).
 
 ### NonFunctional Requirements
 
@@ -167,6 +169,7 @@ FR34: Epic 11 - Poste de travail, agents et documentation sur GitLab
 FR35: Epic 11 - Changement d'adresse du site, si décidé
 FR36: Epic 12 - Sprint Planning et Sprint Board à la mesure des droits Jira
 FR37: Epic 13 - Renommer un objectif du sprint en cours sans perdre ses tickets
+FR38: Epic 9 - Masquage d'un objectif texte enregistré dans son sprint
 ## Epic List
 
 Ordre : l'Epic 1 précède les Epics 2, 3 et 6, qui écrivent dans Jira ; les Epics 4, 5 et 7 peuvent démarrer indépendamment.
@@ -213,8 +216,8 @@ L'équipe clôture son sprint, construit le suivant par objectifs avec des ticke
 
 ### Epic 9: Bilan des Sprint Goals d'un sprint fermé
 Après la clôture, l'équipe voit pour chaque sprint fermé choisi si ses objectifs ont été atteints (OK / KO) à la date de fermeture, avec les tickets qui l'expliquent, et peut garder ou partager ce bilan.
-**FRs covered:** FR25, FR26, FR27, FR28, FR30
-*Notes :* créé le 06/11/2026 (Denis) depuis un bilan manuel du board 3013. Lecture seule : aucune nouvelle écriture, aucun bilan enregistré dans Jira. Indépendant des Epics 2 à 8 ; s'appuie sur le format `sprintgoals.v1` de l'Epic 1. Mode « texte du sprint » d'abord ; Goals Atlassian en question ouverte. Complété le 25/11/2026 (Denis, table ronde) : règle d'atteinte commune avec le report de l'Epic 8 (story 9.7, avant la 9.2), report des objectifs sans ticket (9.8, seule écriture touchée, déjà autorisée), bilan en fin de clôture (9.9).
+**FRs covered:** FR25, FR26, FR27, FR28, FR30, FR38
+*Notes :* créé le 06/11/2026 (Denis) depuis un bilan manuel du board 3013. Lecture seule : aucune nouvelle écriture, aucun bilan enregistré dans Jira. Indépendant des Epics 2 à 8 ; s'appuie sur le format `sprintgoals.v1` de l'Epic 1. Mode « texte du sprint » d'abord ; Goals Atlassian en question ouverte. Complété le 25/11/2026 (Denis, table ronde) : règle d'atteinte commune avec le report de l'Epic 8 (story 9.7, avant la 9.2), report des objectifs sans ticket (9.8, seule écriture touchée, déjà autorisée), bilan en fin de clôture (9.9). Story 9.10 ajoutée le 30/11/2026 (Denis) : masquage d'un objectif texte enregistré dans son sprint (E5, déjà à l'inventaire), exception à la lecture seule.
 
 ### Epic 10: Retrouver ses tickets plus vite
 L'équipe trouve vite ce qu'elle cherche sur le board, même quand un sprint compte beaucoup de tickets, de parents ou de valeurs de filtre ; aucune écriture dans Jira.
@@ -1557,7 +1560,7 @@ candidate : clôture, démarrage et report). Point d'action 3 de la rétrospecti
 
 Après la clôture, l'équipe veut savoir, sprint par sprint, si ses objectifs ont été atteints, sans reconstituer le bilan à la main. L'extension n'enregistre aucun état à la fermeture et n'écrit rien de nouveau : le bilan est recalculé à chaque demande depuis ce que Jira garde déjà. En mode « texte du sprint », la propriété `sprintgoals.v1` d'un sprint fermé n'est plus modifiée par l'extension (le board ne charge que les sprints `active`, `src/core/boardSync.ts`, et le planning n'écrit que dans un sprint futur) : ses objectifs (`goals`) et rattachements (`links`) sont ceux de la fermeture. L'état des tickets à la fermeture se lit dans leur historique.
 
-Ordre : 9.1 (contrats de lecture), 9.7 (règle d'atteinte commune), 9.8 (report des objectifs sans ticket), 9.2 (calcul), 9.3 (écran d'un sprint), 9.9 (bilan en fin de clôture), 9.4 (plusieurs sprints), 9.5 (partage), puis 9.6 (essai réel et activation). Les stories 9.7 à 9.9, ajoutées le 25/11/2026, gardent leur numéro (pas de renumérotation) ; chaque story ne dépend que de celles qui la précèdent dans cet ordre.
+Ordre : 9.1 (contrats de lecture), 9.7 (règle d'atteinte commune), 9.8 (report des objectifs sans ticket), 9.10 (masquage dans le sprint), 9.2 (calcul), 9.3 (écran d'un sprint), 9.9 (bilan en fin de clôture), 9.4 (plusieurs sprints), 9.5 (partage), puis 9.6 (essai réel et activation). Les stories 9.7 à 9.9, ajoutées le 25/11/2026, et 9.10, ajoutée le 30/11/2026, gardent leur numéro (pas de renumérotation) ; chaque story ne dépend que de celles qui la précèdent dans cet ordre.
 
 **Constat de départ (06/11/2026, essai réel autorisé par Denis, lecture seule par le connecteur Atlassian) :** bilan manuel du board 3013 (`mousquetaires.atlassian.net`, projet CLIENT). La propriété `sprintgoals.v1` n'était pas lisible par le connecteur : les rattachements ont été **déduits des titres des tickets**, l'état à la fermeture tiré de JQL `status WAS IN (…) ON "<date>"`. Résultat, à confirmer par la story 9.6 avec les vrais rattachements :
 
@@ -1580,7 +1583,7 @@ Pièges relevés pendant ce bilan, à couvrir par les tests de la story 9.2 :
 - **Terminé = dernière colonne du board**, comme le report des objectifs non atteints (8.7, règle des colonnes de la 8.20), et non la catégorie Done. Les colonnes ne sont pas historisées : le bilan applique celles du jour où il est calculé et le dit ; un ticket dont le statut n'est dans aucune colonne n'est pas compté.
 - **Objectif sans ticket compté = « Pas de données »**, dans le bilan comme dans la règle commune (story 9.7). Aujourd'hui le report le traite comme atteint (`progress`, `src/core/sprintPlanning.ts`) et ne le reporte pas : il le reportera désormais (story 9.8).
 - **Sous-tâches** : une sous-tâche sans lien propre compte sous l'objectif de son parent, comme sur le board (`inheritedLinks`, `src/core/boardSync.ts`).
-- **Objectifs masqués** (`hiddenGoalIds` de la propriété de board, état actuel) : retirés du bilan, leur nombre signalé.
+- **Objectifs masqués** (`hiddenGoalIds` de la propriété de board, état actuel) : retirés du bilan, leur nombre signalé. Depuis la story 9.10 (30/11/2026), le masquage d'un objectif texte se lit dans la propriété du sprint fermé ; l'ancienne liste du board ne sert qu'aux sprints fermés avant.
 - **Objectif présent dans le texte natif `goal` du sprint mais absent de `goals[]`** (écrit directement dans Jira) : affiché en « Pas de données », avec la raison.
 - **Où ouvrir le bilan** : en fin de clôture dans le Sprint Planning (story 9.9), en plus d'un accès depuis le board (story 9.3).
 - **Compteur** : « tickets terminés / comptés » affiché à côté du verdict ; pas de troisième couleur « Partiel ».
@@ -1627,7 +1630,7 @@ So that le verdict ne dépend ni de ce qui s'est passé après, ni d'une lecture
 **When** le bilan est calculé
 **Then** il n'est pas compté, comme sur le board (décision 8.20, option A)
 
-**Given** un objectif masqué dans les réglages partagés du board (`hiddenGoalIds`)
+**Given** un objectif masqué à la fermeture (champ `hidden` de l'objectif dans la propriété du sprint, story 9.10 ; à défaut, réglages partagés du board, `hiddenGoalIds`)
 **When** le bilan est calculé
 **Then** il est retiré du bilan, et le nombre d'objectifs retirés est rendu avec le bilan
 
@@ -1651,7 +1654,7 @@ So that le verdict ne dépend ni de ce qui s'est passé après, ni d'une lecture
 **When** le bilan est calculé
 **Then** le sprint donne « Pas de données » avec la raison, sans rien écrire (NFR3)
 
-*Notes :* tests sur données fictives sous `tests/` reprenant les pièges du constat de départ, plus une sous-tâche héritée, un objectif masqué, un statut sans colonne et une ligne du texte natif absente de la propriété. `goalProgress` (`src/core/boardIssue.ts`) mesure l'avancement en direct (colonne actuelle) : le bilan est un calcul distinct, à la date de fermeture, qui partage avec lui la règle des colonnes et avec le report la règle d'atteinte (9.7). Dépend des stories 9.1 et 9.7.
+*Notes :* tests sur données fictives sous `tests/` reprenant les pièges du constat de départ, plus une sous-tâche héritée, un objectif masqué, un statut sans colonne et une ligne du texte natif absente de la propriété. `goalProgress` (`src/core/boardIssue.ts`) mesure l'avancement en direct (colonne actuelle) : le bilan est un calcul distinct, à la date de fermeture, qui partage avec lui la règle des colonnes et avec le report la règle d'atteinte (9.7). Dépend des stories 9.1, 9.7 et 9.10.
 
 ### Story 9.3: Voir le bilan d'un sprint fermé
 
@@ -1790,6 +1793,61 @@ So that je l'emporte en rétrospective sans aller le chercher.
 **Then** rien n'est proposé automatiquement ; le bilan reste accessible depuis le board (story 9.3)
 
 *Notes :* lecture seule, derrière l'interrupteur du bilan (9.3). Réutiliser les tickets déjà relus par le report quand ils suffisent, sinon les lectures de la story 9.1. Dépend des stories 9.3 et 8.7.
+
+### Story 9.10: Cacher un objectif texte dans son sprint
+
+*Type : évolution, demandée par Denis le 30/11/2026. Mode « texte du sprint ». Seule écriture de l'epic avec le report de la 9.8 : E5, déjà à l'inventaire.*
+
+*Constat (code au 30/11/2026) :* l'œil d'un objectif ne dépend que d'une liste d'identifiants du board, `hiddenGoalIds` (`isGoalHidden`, `src/core/boardConfiguration.ts`), partagée dans la propriété de board `com.scrumboardmac.boardsettings.v1` (E6, droit `canEdit`). Elle n'est jamais nettoyée (aucun code ne retire l'identifiant d'un objectif disparu) et ne garde que l'état actuel : le bilan (story 9.2) ne peut pas savoir ce qui était masqué à la fermeture d'un sprint. Or un objectif texte n'existe que dans la propriété `sprintgoals.v1` de son sprint, et un objectif d'un nouveau sprint a en général un nouvel identifiant.
+
+As a équipe qui masque un objectif texte pendant le sprint,
+I want que ce masquage soit enregistré dans le sprint de l'objectif,
+So that il disparaît avec le sprint et que le bilan sache ce qui était masqué à la fermeture.
+
+**Acceptance Criteria:**
+
+**Given** la décision produit de Denis d'enregistrer le masquage d'un objectif texte dans la propriété de son sprint (E5, `PUT /rest/agile/1.0/sprint/{id}/properties/com.scrumboardmac.sprintgoals.v1`, déjà à l'inventaire), et le droit retenu pour ce geste
+**When** la story démarre
+**Then** la règle « Écritures métier » d'AGENTS.md, `docs/technique/securite.md` (E5), `docs/technique/donnees.md` (format de `sprintgoals.v1`) et les notes de cet epic disent que le masquage d'un objectif texte s'écrit dans son sprint ; aucune nouvelle route, aucune nouvelle clé de propriété
+
+**Given** un board Scrum en mode « texte du sprint » et un objectif d'un sprint actif du board
+**When** je ferme ou rouvre son œil
+**Then** une seule écriture E5 part sur la propriété du sprint de l'objectif : un champ `hidden` (booléen) sur cet objectif dans `goals[]`, écrit par la primitive de `core/sprintGoals.ts` (AD-4), relue ; la propriété du board n'est pas écrite
+**And** si l'objectif a changé dans Jira depuis le chargement (identifiant, titre ou masquage), rien n'est écrit, le board est relu et l'avis demande de refaire
+**And** les autres objectifs, les liens, les Goals épinglés, la vélocité et les clés inconnues restent tels quels ; une version antérieure de l'extension conserve le champ `hidden` (clé inconnue gardée, story 1.1)
+
+**Given** un objectif texte d'un sprint dont la propriété porte `hidden` (vrai ou faux)
+**When** le board s'affiche
+**Then** ce champ décide de l'œil ; sans ce champ (données d'avant la story), l'ancienne liste `hiddenGoalIds` du board décide, lue comme aujourd'hui
+**And** rouvrir un objectif masqué par l'ancienne liste écrit `hidden: false` dans son sprint, sans écriture de la propriété du board
+
+**Given** un Goal Atlassian, un board Kanban, ou un objectif d'un sprint d'un autre board
+**When** je ferme ou rouvre son œil
+**Then** rien ne change : le masquage reste dans `hiddenGoalIds` du board (E6, `canEdit`), y compris le masquage automatique d'un Goal arrivé par un seul ticket ; l'extension n'écrit jamais dans le sprint d'une autre équipe
+
+**Given** un utilisateur sans le droit retenu (proposé : modifier le sprint, règle de 0.43.1, comme le rattachement d'un ticket en mode texte, au lieu de `canEdit` du board)
+**When** il affiche l'en-tête de l'objectif
+**Then** l'œil est désactivé avec sa raison ; droits indécidables : le geste part, une seule tentative, refus de Jira affiché
+
+**Given** un geste qui réécrit les objectifs texte (renommage 13.1, gestes du planning, report de la 8.7 et de la 9.8)
+**When** l'objectif garde son identifiant dans le même sprint
+**Then** son champ `hidden` est conservé
+
+**Given** un sprint fermé
+**When** le bilan est calculé (story 9.2)
+**Then** un objectif dont la propriété du sprint porte `hidden: true` est retiré et compté parmi les masqués ; un sprint fermé avant cette story utilise l'ancienne liste du board (état actuel), et le bilan le dit
+
+**Given** le changement
+**When** il est vérifié
+**Then** tests de `core` (encodage, fusion, conflit, champ conservé par les autres écritures, ancienne liste), tous les bancs Chrome de la CI (l'en-tête d'objectif est partagé avec le planning), textes en fr/en/es, manuel et guides EN/ES ; essai sur le sandbox avec l'accord de Denis
+
+*Questions ouvertes (Denis) :*
+- Droit du geste : « modifier le sprint » (comme le rattachement texte, public plus large que les administrateurs du board), ou garder `canEdit` du board ?
+- Report de la 8.7 et de la 9.8 : un objectif masqué reporté dans le sprint suivant reste-t-il masqué ? (Par défaut, non : il arrive dans un sprint où son masquage n'est pas écrit.)
+- Objectif d'un sprint d'un autre board : garder le masquage dans la liste du board (proposé), ou ne plus le permettre ?
+- Faut-il, une fois la story livrée, retirer de `hiddenGoalIds` les identifiants d'objectifs texte qui n'existent plus ? (Proposé : non, aucune écriture automatique ; la liste reste lue pour les données anciennes.)
+
+*Notes :* exception à la lecture seule de l'epic, décidée avec la story (Denis, 30/11/2026). Discussion d'origine : le masquage par board est stocké au mauvais niveau pour un objectif texte, et ne laisse pas d'historique au bilan. Précède la story 9.2, qui lit le masquage du sprint fermé. Indépendante des stories 9.1, 9.7 et 9.8.
 
 ## Epic 10: Retrouver ses tickets plus vite
 
