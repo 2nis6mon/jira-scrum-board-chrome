@@ -73,6 +73,11 @@ import { JiraTransport } from "../../jira/transport";
 import { SPRINT_HEALTH_ENABLED } from "../featureFlags";
 import type { Platform } from "../platform/types";
 import { evaluateBoardCardColors } from "../services/BoardCardColorService";
+import {
+  BoardGoalRenameService,
+  type GoalRenaming,
+  type RenameRefusals,
+} from "../services/BoardGoalRenameService";
 import { BoardLoadingService } from "../services/BoardLoadingService";
 import { BoardMovementService } from "../services/BoardMovementService";
 import { BoardSettingsService } from "../services/BoardSettingsService";
@@ -118,6 +123,7 @@ import { PlanningModel } from "./PlanningModel";
 import type { SprintDialogAction } from "./PlanningTypes";
 
 export type { RankEdge } from "../../core/cardMenu";
+export type { GoalRenaming } from "../services/BoardGoalRenameService";
 export type {
   BoardSummary,
   CardMenuBlocked,
@@ -212,6 +218,10 @@ export class BoardModel {
   #feedbackTimer: ReturnType<typeof setTimeout> | null = null;
   readonly pendingKeys = signal<ReadonlySet<string>>(new Set());
   readonly writeNotice = signal<WriteNotice | null>(null);
+  /** Objectif du sprint en cours dont le renommage s'écrit dans Jira (13.1). */
+  readonly renamingGoalId = signal<string | null>(null);
+  /** Sprints que Jira dit non modifiables par l'utilisateur, pour le board lu (13.1). */
+  readonly #renameRefusals = signal<RenameRefusals | null>(null);
   readonly transitionChoice = signal<TransitionChoice | null>(null);
   readonly dragging = signal<DragState | null>(null);
   readonly dragTransitions = signal<DragTransitions>({ kind: "loading" });
@@ -388,6 +398,7 @@ export class BoardModel {
   readonly #settings: BoardSettingsService;
   readonly #loading: BoardLoadingService;
   readonly #movements: BoardMovementService;
+  readonly #goalRename: BoardGoalRenameService;
   /** Seule file d'écritures Jira du board (AD-6). */
   readonly #gate: BoardWriteGate;
   #generation = 0;
@@ -518,6 +529,21 @@ export class BoardModel {
         openNative: (key, transition) => this.nativeTransitionHandler?.(key, transition) ?? false,
         sync: () => this.sync(),
         wait: (ms) => this.#wait(ms),
+      },
+    );
+    this.#goalRename = new BoardGoalRenameService(
+      this.#client,
+      this.#gate,
+      {
+        writeNotice: this.writeNotice,
+        refusals: this.#renameRefusals,
+        renamingGoalId: this.renamingGoalId,
+      },
+      {
+        scope,
+        now: this.#now,
+        record: (entry) => this.#record(entry),
+        sync: () => this.sync(),
       },
     );
   }
@@ -831,6 +857,20 @@ export class BoardModel {
     } finally {
       if (run === this.#quickFilterRun) this.applyingQuickFilters.value = false;
     }
+  }
+
+  /**
+   * Renommer un objectif texte du sprint en cours (13.1) : proposé, désactivé faute de droit sur
+   * le sprint, ou absent (Goals Atlassian, sprint d'un autre board).
+   */
+  renamableGoal(goalId: string): GoalRenaming {
+    return this.#goalRename.renamable(this.snapshot.value, this.configuration.value, goalId);
+  }
+
+  /** Renommage validé : même identifiant, ses tickets le suivent ; une seule tentative. */
+  async renameGoal(goalId: string, title: string): Promise<void> {
+    if (this.#writing()) return;
+    await this.#goalRename.rename(this.snapshot.peek(), this.configuration.peek(), goalId, title);
   }
 
   focusGoal(goalId: string): void {

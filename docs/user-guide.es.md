@@ -153,7 +153,11 @@ Abre **nombre del tablero → Ajustes del tablero → Objetivos**.
 
 - **Scrum, Texto del sprint**: en Jira, rellena el campo **Objetivo** del sprint con un
   objetivo por línea. Actualiza Sprint Goals y vincula las incidencias arrastrándolas.
-  Para añadir un objetivo o cambiar su nombre, modifica ese texto en Jira.
+  Para renombrar un objetivo del sprint en curso, haz clic en el lápiz que sigue a su título,
+  escribe el nuevo título y pulsa **Intro** (**Esc** cancela): sus incidencias lo siguen. Sin el
+  permiso **Gestionar sprints** en los proyectos del tablero, el lápiz aparece atenuado. Si se
+  renombra directamente en Jira, el objetivo pasa a ser uno nuevo y sus incidencias quedan sin
+  objetivo. Para añadir un objetivo, modifica ese texto en Jira.
 - **Atlassian Goals**: utiliza Goals existentes vinculados a las incidencias. Este origen
   está disponible en Scrum y se utiliza en Kanban. Crea en Atlassian los Goals que falten.
 

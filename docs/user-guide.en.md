@@ -146,8 +146,11 @@ Subtasks appear according to the board's scope and statuses; some may be missing
 Open **board name → Board settings → Goals**.
 
 - **Scrum, Sprint text**: in Jira, fill in the sprint's **Goal** field with one goal per line.
-  Refresh Sprint Goals, then link issues by dragging and dropping them. To rename or add
-  a goal, edit that text in Jira.
+  Refresh Sprint Goals, then link issues by dragging and dropping them. To rename a goal of
+  the current sprint, click the pencil after its title, type the new title, then press **Enter**
+  (**Esc** cancels): its issues stay with it. Without the **Manage sprints** permission on the
+  board's projects, the pencil is greyed out. Renamed directly in Jira, a goal becomes a new goal
+  and its issues end up without a goal. To add a goal, edit that text in Jira.
 - **Atlassian Goals**: use existing Goals linked to issues. This source is available in
   Scrum and is used in Kanban. Create any missing Goals in Atlassian.
 

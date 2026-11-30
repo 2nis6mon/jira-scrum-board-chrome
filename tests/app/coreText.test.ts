@@ -51,6 +51,7 @@ const REFUSALS: {
   [Reason in PlanningRefusal["reason"]]: Extract<PlanningRefusal, { reason: Reason }>;
 } = {
   notFuture: { reason: "notFuture" },
+  notActive: { reason: "notActive" },
   goalTextChanged: { reason: "goalTextChanged" },
   goalsChanged: { reason: "goalsChanged" },
   invalidGoals: { reason: "invalidGoals" },

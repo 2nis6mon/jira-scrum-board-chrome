@@ -805,6 +805,57 @@ try {
   console.log(
     "✓ Lot du board (8.33) : deux cartes sélectionnées glissées vers un objectif (une écriture, ni transition ni rang, colonne gardée), sélection vidée ; OPS refuse un lot RUN + OPS sans écriture",
   );
+
+  // Story 13.1 : renommer un objectif du sprint en cours depuis l'en-tête de sa swimlane, au
+  // clavier réel. Une E8 vers le sprint actif puis une E5, titre relu affiché, tickets gardés.
+  await navigateToHarness(sessionId, "http://127.0.0.1:5201/?scenario=board-renommer");
+  await waitFor(
+    sessionId,
+    `window.__goalRename?.ready && document.querySelector('button.lane-rename[aria-label="Renommer l\\'objectif Finaliser le parcours de paiement"]')`,
+    "Renommage : le crayon de l'objectif n'est pas affiché",
+  );
+  await evaluate(
+    sessionId,
+    `document.querySelector('button.lane-rename[aria-label="Renommer l\\'objectif Finaliser le parcours de paiement"]').click()`,
+  );
+  await waitFor(
+    sessionId,
+    "document.activeElement?.matches('input.lane-title-input')",
+    "Renommage : le champ en place n'a pas reçu le focus",
+  );
+  await evaluate(sessionId, "document.activeElement.select()");
+  await send("Input.insertText", { text: "Payer en 1 clic" }, sessionId);
+  for (const type of ["keyDown", "keyUp"])
+    await send(
+      "Input.dispatchKeyEvent",
+      { type, key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 },
+      sessionId,
+    );
+  await waitFor(
+    sessionId,
+    `Boolean(document.querySelector('button.lane-rename[aria-label="Renommer l\\'objectif Payer en 1 clic"]')) && !document.querySelector('input.lane-title-input')`,
+    "Renommage : le titre relu dans Jira n'est pas affiché",
+  );
+  const renamed = await evaluate(
+    sessionId,
+    `({ writes: window.__goalRename.writes(), text: window.__goalRename.goalText(),
+      lane: document.querySelector('[data-issue-key="ABC-101"]').closest('.lane').dataset.laneId,
+      notice: document.querySelector('.notice[role="alert"]')?.textContent ?? null })`,
+  );
+  assert(
+    JSON.stringify(renamed.writes) ===
+      JSON.stringify([
+        "POST /rest/agile/1.0/sprint/42",
+        "PUT /rest/agile/1.0/sprint/42/properties/com.scrumboardmac.sprintgoals.v1",
+      ]) &&
+      renamed.text === "Payer en 1 clic\n🎯 Améliorer la stabilité" &&
+      renamed.lane === "goal:g-paiement" &&
+      renamed.notice === null,
+    `Renommage : une E8 vers le sprint actif puis une E5, ticket gardé : ${JSON.stringify(renamed)}`,
+  );
+  console.log(
+    "✓ Renommage d'un objectif du sprint en cours (13.1) : crayon, champ en place, Entrée ; une E8 vers le sprint actif puis une E5, titre relu affiché, tickets gardés",
+  );
 } finally {
   await browser.close();
   await server.close();

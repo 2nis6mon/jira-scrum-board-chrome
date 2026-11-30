@@ -52,6 +52,7 @@ import type { NoticeId } from "../../model/noticeStore";
 import { formatDay, formatPoints, formatTime, plural, pluralWord, toggled } from "../format";
 import { FullscreenButton, requestFullscreen, useFullscreen } from "../fullscreen";
 import { GoalMarker } from "../GoalMarker";
+import { GoalTitleInput } from "../GoalTitleInput";
 import { HealthPanel } from "../health/HealthPanel";
 import { Icon, type IconName } from "../Icon";
 import { LaneHeader, StateBar } from "../LaneHeader";
@@ -1200,6 +1201,45 @@ function BoardGrid(props: {
   );
 }
 
+/**
+ * Crayon après le titre d'un objectif du sprint en cours (13.1). Sans droit de modifier le sprint,
+ * il reste visible mais inactif, sa raison au survol.
+ */
+function RenameGoalButton({
+  board,
+  name,
+  denied,
+  buttonRef,
+  onRename,
+}: {
+  board: BoardModel;
+  name: string;
+  denied: boolean;
+  buttonRef: { current: HTMLButtonElement | null };
+  onRename: () => void;
+}) {
+  const busy = board.renamingGoalId.value !== null;
+  const reason = t(
+    "Renommage impossible : il faut « Gérer les sprints » sur les projets du board, ou être administrateur de Jira.",
+  );
+  return (
+    <button
+      ref={buttonRef}
+      type="button"
+      class="icon-button lane-rename"
+      aria-label={t("Renommer l'objectif {name}", { name })}
+      aria-disabled={denied || busy || undefined}
+      aria-description={denied ? reason : undefined}
+      title={denied ? reason : t("Renommer l'objectif")}
+      onClick={() => {
+        if (!denied && !busy) onRename();
+      }}
+    >
+      <Icon name="pencil" />
+    </button>
+  );
+}
+
 function LaneView(props: {
   board: BoardModel;
   configuration: BoardConfiguration;
@@ -1228,6 +1268,10 @@ function LaneView(props: {
   } = props;
   const goal = lane.goal;
   const progress = lane.progress;
+  // Story 13.1 : renommer un objectif texte du sprint en cours, jamais en daily.
+  const renaming = goal && !daily ? board.renamableGoal(goal.id) : { kind: "hidden" as const };
+  const [editingTitle, setEditingTitle] = useState(false);
+  const renameButton = useRef<HTMLButtonElement>(null);
   const focused = goal !== null && isGoalFocused(board.filters.value, goal.id);
   const goalsById = new Map(board.snapshot.value?.goals.map((g) => [g.id, g]) ?? []);
   const cardFields = displayedCardFields(configuration);
@@ -1347,18 +1391,53 @@ function LaneView(props: {
           )
         }
         title={
-          goal && !daily ? (
-            <button
-              type="button"
-              class="lane-title"
-              aria-pressed={focused}
-              title={focused ? t("Afficher tous les objectifs") : t("N'afficher que cet objectif")}
-              onClick={() => board.focusGoal(goal.id)}
-            >
-              <GoalMarker completed={progress?.state === "completed"} />
-              {lane.sprintName && <span class="lane-sprint">{lane.sprintName} · </span>}
-              {lane.title}
-            </button>
+          goal && !daily && editingTitle && renaming.kind === "ok" ? (
+            <GoalTitleInput
+              goal={goal}
+              label={t("Nouveau titre de l'objectif {name}", { name: goal.title })}
+              className="lane-title lane-title-input"
+              disabled={false}
+              autoFocus
+              onRename={(title) =>
+                board
+                  .renameGoal(goal.id, title)
+                  .then(
+                    () =>
+                      board.snapshot.peek()?.goals.find((current) => current.id === goal.id)
+                        ?.title ?? null,
+                  )
+              }
+              onClose={() => {
+                setEditingTitle(false);
+                // Le focus revient au crayon, une fois le titre-bouton rendu.
+                requestAnimationFrame(() => renameButton.current?.focus());
+              }}
+            />
+          ) : goal && !daily ? (
+            <>
+              <button
+                type="button"
+                class="lane-title"
+                aria-pressed={focused}
+                title={
+                  focused ? t("Afficher tous les objectifs") : t("N'afficher que cet objectif")
+                }
+                onClick={() => board.focusGoal(goal.id)}
+              >
+                <GoalMarker completed={progress?.state === "completed"} />
+                {lane.sprintName && <span class="lane-sprint">{lane.sprintName} · </span>}
+                {lane.title}
+              </button>
+              {renaming.kind !== "hidden" && (
+                <RenameGoalButton
+                  board={board}
+                  name={goal.title}
+                  denied={renaming.kind === "denied"}
+                  buttonRef={renameButton}
+                  onRename={() => setEditingTitle(true)}
+                />
+              )}
+            </>
           ) : (
             <span class="lane-title">
               {goal && <GoalMarker completed={progress?.state === "completed"} />}

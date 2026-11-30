@@ -1,6 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useLayoutEffect, useRef, useState } from "preact/hooks";
-import type { SprintGoal } from "../../../core/sprintGoals";
+import { useState } from "preact/hooks";
 import { goalDisplayName } from "../../../jira/models";
 import { t } from "../../i18n";
 import { planningCarryOverGoalMessage } from "../../model/coreText";
@@ -13,6 +12,7 @@ import type {
 } from "../../model/PlanningTypes";
 import { plural } from "../format";
 import { GoalMarker } from "../GoalMarker";
+import { GoalTitleInput } from "../GoalTitleInput";
 import { Icon } from "../Icon";
 import { LaneHeader } from "../LaneHeader";
 import { ErrorMessage } from "../Message";
@@ -255,9 +255,10 @@ function GoalLane({
           <>
             <GoalMarker completed={completed} />
             {textMode ? (
-              <GoalTitle
+              <GoalTitleInput
                 goal={goal}
-                index={index}
+                label={t("Titre de l’objectif {p0}", { p0: index + 1 })}
+                className="lane-title planning-goal-title"
                 disabled={disabled}
                 onRename={(title) =>
                   planning
@@ -345,77 +346,6 @@ function GoalLane({
         }
       />
     </section>
-  );
-}
-
-/**
- * Titre modifiable sur place : écrit dans Jira quand il est validé (Entrée ou sortie du champ),
- * Échap rend le titre de Jira. Un titre vide ou inchangé n'écrit rien.
- */
-function GoalTitle({
-  goal,
-  index,
-  disabled,
-  onRename,
-}: {
-  goal: SprintGoal;
-  index: number;
-  disabled: boolean;
-  /** Écrit le titre puis rend celui relu dans Jira (`null` : objectif disparu). */
-  onRename(title: string): Promise<string | null>;
-}) {
-  const [value, setValue] = useState(goal.title);
-  // Dernier titre envoyé : la sortie du champ juste après Entrée ne le renvoie pas.
-  const sent = useRef<string | null>(null);
-
-  useLayoutEffect(() => {
-    setValue(goal.title);
-    sent.current = null;
-  }, [goal.title]);
-
-  const restore = (input: HTMLInputElement) => {
-    input.value = goal.title;
-    setValue(goal.title);
-  };
-  const commit = (input: HTMLInputElement) => {
-    const title = input.value.trim();
-    if (!title) {
-      restore(input);
-      return;
-    }
-    if (title === goal.title || title === sent.current) return;
-    sent.current = title;
-    void onRename(title).then((jiraTitle) => {
-      // Refus ou échec relu sans changement dans Jira : le champ rend le titre de Jira et le
-      // même titre peut être renvoyé.
-      if (jiraTitle === null || jiraTitle === title || sent.current !== title) return;
-      sent.current = null;
-      input.value = jiraTitle;
-      setValue(jiraTitle);
-    });
-  };
-
-  return (
-    <input
-      class="lane-title planning-goal-title"
-      type="text"
-      aria-label={t("Titre de l’objectif {p0}", { p0: index + 1 })}
-      title={goal.title}
-      value={value}
-      maxLength={500}
-      disabled={disabled}
-      onInput={(event) => setValue(event.currentTarget.value)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") {
-          event.preventDefault();
-          commit(event.currentTarget);
-        } else if (event.key === "Escape") {
-          event.preventDefault();
-          restore(event.currentTarget);
-        }
-      }}
-      onBlur={(event) => commit(event.currentTarget)}
-    />
   );
 }
 

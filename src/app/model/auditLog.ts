@@ -27,7 +27,9 @@ export interface AuditEntry {
     | "rattachement"
     | "épinglage"
     | "réglages d'équipe"
-    | "sprint planning";
+    | "sprint planning"
+    /** Renommage d'un objectif du sprint en cours depuis le board (13.1). */
+    | "objectif";
   /** Ticket concerné ; `null` pour une écriture qui porte sur le sprint ou le board. */
   readonly issueKey: string | null;
   readonly from: string | null;

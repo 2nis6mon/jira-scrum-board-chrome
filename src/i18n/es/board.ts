@@ -180,6 +180,11 @@ export const boardMessagesEs = {
   "Replier {name}": "Contraer {name}",
   "Afficher tous les objectifs": "Mostrar todos los objetivos",
   "N'afficher que cet objectif": "Mostrar solo este objetivo",
+  "Renommer l'objectif": "Renombrar el objetivo",
+  "Renommer l'objectif {name}": "Renombrar el objetivo {name}",
+  "Nouveau titre de l'objectif {name}": "Nuevo título del objetivo {name}",
+  "Renommage impossible : il faut « Gérer les sprints » sur les projets du board, ou être administrateur de Jira.":
+    "No se puede renombrar: se necesita «Gestionar sprints» en los proyectos del tablero, o ser administrador de Jira.",
   "Les tickets de ces types rejoignent leur objectif en priorité. Sans objectif visible, ils reviennent ici.":
     "Las incidencias de estos tipos aparecen primero en su objetivo. Sin un objetivo visible, vuelven aquí.",
   "Par défaut": "Predeterminado",

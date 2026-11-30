@@ -1,3 +1,4 @@
+import type { JsonValue } from "../jira/json";
 import {
   blockingIssues,
   carriedOverInto,
@@ -286,6 +287,12 @@ export interface BoardSnapshot {
    * (connu au chargement) d'un objectif ajouté depuis. Un sprint non lu est absent.
    */
   readonly storedTextGoalIds?: Readonly<Record<number, readonly string[]>>;
+  /**
+   * Propriété `sprintgoals.v1` brute lue pour chaque sprint réuni (`null` : aucune), avant toute
+   * réconciliation : base de la zone protégée du renommage d'un objectif (13.1). Un sprint dont la
+   * propriété n'a pas pu être lue est absent.
+   */
+  readonly storedGoalProperties?: Readonly<Record<number, JsonValue | null>>;
   /**
    * D'où viennent les objectifs AFFICHÉS : peut différer de la source configurée quand la
    * lecture des Goals Atlassian a échoué et que le board s'est rabattu sur le texte du sprint.

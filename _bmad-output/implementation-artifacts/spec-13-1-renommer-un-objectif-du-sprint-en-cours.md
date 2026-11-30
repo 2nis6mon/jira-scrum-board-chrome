@@ -2,7 +2,8 @@
 title: 'Story 13.1 : renommer un objectif du sprint en cours'
 type: 'feature'
 created: '2026-11-30'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '50d0fdb320387e8e457e07887c51991a6b443f04'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -57,16 +58,16 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/core/reasons.ts`, `src/core/sprintPlanning.ts` -- `TextGoalsInput.sprintState?: "future" | "active"` (défaut `future`) ; garde exacte `sprintIn(reader, id, state)` (`notFuture` / `notActive`), sans affaiblir `futureSprint` -- AD-2, une seule séquence.
-- [ ] `src/core/boardSync.ts`, `src/core/boardIssue.ts` -- `storedGoalProperties?: Record<sprintId, JsonValue | null>` : valeur brute lue par sprint réuni (absent si non lue) -- base de la zone protégée, comme `rawGoalProperty` du planning.
-- [ ] `src/app/model/BoardModel.ts` (ou service dédié) -- `renamableGoal(goalId)` → `{ kind: "ok" } | { kind: "hidden" } | { kind: "denied" }` ; `renameGoal(goalId, title)` : doublon refusé avant la porte, puis `writeTextGoals(..., sprintState: "active")` dans `#gate.run`, journal « objectif », `writeNotice` si non `done`, `sync()`. Droits : `proposableSprintIds` avec cache, lus à la première demande et vidés au changement de board.
-- [ ] `src/app/views/GoalTitleInput.tsx`, `PlanningLanes.tsx` -- extraire `GoalTitle` (comportement inchangé côté planning).
-- [ ] `src/app/views/board/BoardView.tsx`, `Icon.tsx`, styles -- bouton crayon « Renommer l'objectif » après le titre (pas en Daily) ; clic : champ en place, focus ; validé ou annulé : titre-bouton de retour ; désactivé avec raison.
-- [ ] `src/app/model/coreText.ts`, `src/i18n/` (+ `es/`) -- cause `notActive`, doublon, libellés du bouton et raison.
-- [ ] `src/jira/writes.ts`, `docs/technique/securite.md`, `AGENTS.md`, `docs/manuel-utilisateur.md`, guides EN/ES -- E8 aussi sur le sprint actif, pour le renommage depuis le board ; le manuel renvoie d'abord au renommage depuis le board et avertit qu'un renommage dans Jira détache les tickets.
-- [ ] `tests/core/sprintPlanning.test.ts`, `tests/core/boardSync.test.ts`, `tests/app/BoardModel.goals.test.ts` (ou nouveau), `tests/app/coreText.test.ts` -- matrice ci-dessus.
-- [ ] `scripts/verify-jira.mjs` -- renommer un objectif sur le board fictif : une E8 vers le sprint actif, titre affiché.
-- [ ] `CHANGELOG.md`, `package.json`, `package-lock.json`, `public/manifest.json` -- version mineure.
+- [x] `src/core/reasons.ts`, `src/core/sprintPlanning.ts` -- `TextGoalsInput.sprintState?: "future" | "active"` (défaut `future`) ; garde exacte `sprintIn(reader, id, state)` (`notFuture` / `notActive`), sans affaiblir `futureSprint` -- AD-2, une seule séquence.
+- [x] `src/core/boardSync.ts`, `src/core/boardIssue.ts` -- `storedGoalProperties?: Record<sprintId, JsonValue | null>` : valeur brute lue par sprint réuni (absent si non lue) -- base de la zone protégée, comme `rawGoalProperty` du planning.
+- [x] `src/app/model/BoardModel.ts` (ou service dédié) -- `renamableGoal(goalId)` → `{ kind: "ok" } | { kind: "hidden" } | { kind: "denied" }` ; `renameGoal(goalId, title)` : doublon refusé avant la porte, puis `writeTextGoals(..., sprintState: "active")` dans `#gate.run`, journal « objectif », `writeNotice` si non `done`, `sync()`. Droits : `proposableSprintIds` avec cache, lus à la première demande et vidés au changement de board.
+- [x] `src/app/views/GoalTitleInput.tsx`, `PlanningLanes.tsx` -- extraire `GoalTitle` (comportement inchangé côté planning).
+- [x] `src/app/views/board/BoardView.tsx`, `Icon.tsx`, styles -- bouton crayon « Renommer l'objectif » après le titre (pas en Daily) ; clic : champ en place, focus ; validé ou annulé : titre-bouton de retour ; désactivé avec raison.
+- [x] `src/app/model/coreText.ts`, `src/i18n/` (+ `es/`) -- cause `notActive`, doublon, libellés du bouton et raison.
+- [x] `src/jira/writes.ts`, `docs/technique/securite.md`, `AGENTS.md`, `docs/manuel-utilisateur.md`, guides EN/ES -- E8 aussi sur le sprint actif, pour le renommage depuis le board ; le manuel renvoie d'abord au renommage depuis le board et avertit qu'un renommage dans Jira détache les tickets.
+- [x] `tests/core/sprintPlanning.test.ts`, `tests/core/boardSync.test.ts`, `tests/app/BoardModel.goals.test.ts` (ou nouveau), `tests/app/coreText.test.ts` -- matrice ci-dessus.
+- [x] `scripts/verify-jira.mjs` -- renommer un objectif sur le board fictif : une E8 vers le sprint actif, titre affiché.
+- [x] `CHANGELOG.md`, `package.json`, `package-lock.json`, `public/manifest.json` -- version mineure.
 
 **Acceptance Criteria:**
 - Given un board Scrum en « texte du sprint », when je renomme un objectif du sprint actif, then son titre est celui de Jira après relecture et ses tickets n'ont pas bougé.
@@ -88,6 +89,26 @@ Geste choisi seul (aucune décision produit en jeu) : un bouton crayon après le
 
 ## Implementation Notes
 
+- Service dédié `src/app/services/BoardGoalRenameService.ts` (`renamableGoalSprint`, droits, geste) ;
+  `BoardModel` expose `renamableGoal`, `renameGoal`, `renamingGoalId`. Droits en signal par board
+  (`RenameRefusals`) : lus au premier rendu d'un en-tête du sprint, sans écriture de signal pendant le rendu.
+- Journal : nouvelle action `objectif` de `AuditEntry` (traduite « goal » / « objetivo »).
+- Crayon : `aria-disabled` plutôt que `disabled`, pour garder le focus clavier et l'infobulle de la raison.
+- Écart choisi seul : le contrôle Chrome est dans `verify-drag` (scénario `board-renommer` du harnais), pas
+  dans `verify-jira`, dont la vue encadrée n'affiche que le refus d'autorisation (aucun board chargé).
+- Hors spec, gardé : l'objectif d'un sprint dont la propriété n'a pas pu être lue n'offre pas le geste (zone
+  protégée inconnue).
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Revue faite dans la session, sans sous-agent (façon de travailler de Denis), sur les trois angles : contenu, cas limites, preuves.
+
+| # | Constat | Verdict | Suite |
+|---|---------|---------|-------|
+| 1 | `BoardGoalRenameService` : un objectif lu dans le texte mais absent de la propriété recevait la couleur LOCALE du board (`snapshot.goals[].color`), écrite dans Jira par `textGoalsDocument` ; `withTextGoalLink` écrit la couleur de la position. | medium : préférence personnelle publiée dans la propriété partagée. | patch : couleur de la position passée à `writeTextGoals` (couleur stockée gardée par `textGoalsDocument`) ; régression dans `BoardModel.goalRename.test.ts`. |
+| 2 | Le renommage retire de la propriété un objectif écarté par la réconciliation (renommé dans Jira) et ses liens. | false : même règle que le rattachement du board (`withTextGoalLink`, objectifs `knownGoalIds` non affichés retirés avec leurs liens) ; rien de nouveau. | rejeté. |
+| 3 | `GoalTitleInput` : `stopPropagation` sur Échap pour protéger la sélection de cartes. | low : redondant, `useEscapeClearsSelection` ignore déjà un Échap `defaultPrevented` ou tapé dans un champ. | patch : supprimé. |
+| 4 | Droits arrivés « refusés » pendant que le champ est ouvert : `editingTitle` reste vrai, le champ disparaît au profit du crayon grisé. | low : cas rare, aucun envoi possible (`rename` relit les refus). | rejeté (correctif = état supplémentaire). |
+| 5 | Lignes en double dans le texte Jira : `validPlanningGoals` refuse et l'avis parle d'un « titre non vide sur une ligne ». | low : avis approximatif, rien n'est écrit ; comportement déjà celui du planning. | rejeté. |

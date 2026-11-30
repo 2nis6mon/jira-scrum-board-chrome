@@ -178,7 +178,11 @@ Ouvrez **nom du board → Réglages de ce board → Objectifs**.
 
 - **Scrum, Texte du sprint** : renseignez dans Jira le champ **Objectif** du sprint, avec une ligne
   par objectif. Actualisez Sprint Goals, puis rattachez les tickets par glisser-déposer.
-  Pour renommer ou ajouter un objectif, modifiez ce texte dans Jira.
+  Pour renommer un objectif du sprint en cours, cliquez sur le crayon après son titre, saisissez le
+  nouveau titre, puis **Entrée** (**Échap** annule) : ses tickets le suivent. Sans le droit
+  **Gérer les sprints** sur les projets du board, le crayon reste grisé. Renommé directement dans
+  Jira, un objectif devient un nouvel objectif et ses tickets se retrouvent sans objectif. Pour en
+  ajouter un, modifiez ce texte dans Jira.
 - **Goals Atlassian** : utilisez les Goals existants liés aux tickets. Cette source est proposée
   en Scrum et utilisée en Kanban. Créez les Goals manquants dans Atlassian.
 

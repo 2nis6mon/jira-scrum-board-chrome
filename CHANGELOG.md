@@ -3,6 +3,26 @@
 Les détails des anciennes versions et les validations restent dans Git. Les procédures actuelles
 sont dans la [documentation technique](docs/technique/index.md).
 
+## 0.56.0 — Renommer un objectif du sprint en cours
+
+- Story 13.1 : sur le Sprint Board, en « texte du sprint », un crayon après le titre d'un objectif du
+  sprint en cours ouvre un champ en place. Entrée ou sortie du champ écrit, Échap annule ; titre vide ou
+  inchangé, rien n'est écrit ; titre d'un autre objectif du même sprint (casse ignorée), refusé avant
+  toute écriture. L'objectif garde son identifiant, sa couleur, sa position et ses tickets.
+- Décision de Denis du 30/11/2026 : E8 (texte `goal`, seul champ) est aussi écrit sur le sprint actif,
+  pour ce renommage. Même séquence que le Sprint Planning (`writeTextGoals`, ouvert au sprint actif sur
+  demande explicite) : E8 puis E5, une tentative chacune, relues ; texte et zone `[id, titre]` de la
+  propriété relus égaux à l'affichage, sinon rien n'est écrit et le board est relu. Sprint relu non actif :
+  refus « Ce sprint n'est plus le sprint en cours ». Ligne d'origine gardée pour les autres objectifs.
+- Sans « Gérer les sprints » sur les projets du board (règle de 0.43.1, lectures déjà employées), le
+  crayon reste grisé avec sa raison ; droits indécidables, le geste part et le refus de Jira est affiché.
+  Ni en mode Daily, ni sur un objectif d'un sprint d'un autre board, ni en Goals Atlassian. Journal :
+  action « objectif ». Textes FR/EN/ES ; manuel et guides EN/ES avertissent qu'un renommage fait dans
+  Jira détache les tickets.
+- Le champ en place du planning (`GoalTitleInput`) est partagé avec le board, sans changement côté planning.
+- `npm run verify:drag` renomme un objectif au clavier sur le board fictif (scénario `board-renommer`) :
+  une E8 vers le sprint actif puis une E5, titre relu affiché, tickets gardés.
+
 ## 0.55.1 — Écran du planning rangé par zone
 
 - Story 8.42 (rétrospective de l'Epic 8, constat A1) : `src/app/views/planning/PlanningView.tsx`

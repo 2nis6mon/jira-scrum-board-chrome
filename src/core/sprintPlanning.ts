@@ -343,8 +343,18 @@ const NO_GOAL_LINKS: PlanningGoalLinks = {
 };
 
 async function futureSprint(reader: PlanningReader, sprintId: number): Promise<JiraSprint> {
+  return sprintIn(reader, sprintId, "future");
+}
+
+/** Sprint relu dans l'état attendu, sinon refus (`notFuture` ou `notActive`) avant toute écriture. */
+async function sprintIn(
+  reader: PlanningReader,
+  sprintId: number,
+  state: "future" | "active",
+): Promise<JiraSprint> {
   const sprint = await reader.sprint(sprintId);
-  if (sprint.id !== sprintId || sprint.state !== "future") refuse({ reason: "notFuture" });
+  if (sprint.id !== sprintId || sprint.state !== state)
+    refuse({ reason: state === "future" ? "notFuture" : "notActive" });
   return sprint;
 }
 
@@ -385,6 +395,11 @@ export interface TextGoalsInput {
   readonly goals: readonly SprintGoal[];
   /** Liens ticket → objectif à ajouter (report après clôture). */
   readonly links?: Readonly<Record<string, string>>;
+  /**
+   * État exigé du sprint relu : `future` (planning, report) par défaut ; `active` seulement pour
+   * renommer un objectif du sprint en cours depuis le board (décision du 30/11/2026).
+   */
+  readonly sprintState?: "future" | "active";
   readonly accountId: string | null;
   readonly now: Date;
 }
@@ -422,7 +437,7 @@ export function writeTextGoals(
   input: TextGoalsInput,
 ): Promise<PlanningOutcome> {
   return runIntention(writer, NO_GOAL_LINKS, async (run) => {
-    const sprint = await futureSprint(reader, input.sprintId);
+    const sprint = await sprintIn(reader, input.sprintId, input.sprintState ?? "future");
     const currentText = sprint.goal ?? "";
     if (currentText !== input.baseText) refuse({ reason: "goalTextChanged" });
     if (!validPlanningGoals(input.goals)) refuse({ reason: "invalidGoals" });

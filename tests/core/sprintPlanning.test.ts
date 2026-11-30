@@ -805,6 +805,144 @@ describe("objectifs texte du sprint (writeTextGoals)", () => {
   });
 });
 
+// Story 13.1 : renommer un objectif du sprint en cours depuis le board (décision du 30/11/2026).
+describe("objectifs texte du sprint en cours (writeTextGoals, sprintState active)", () => {
+  const RECHERCHE = makeSprintGoal({
+    id: "g-recherche",
+    title: "Livrer la recherche",
+    color: "goal2",
+    position: 0,
+  });
+  const STABILITE = makeSprintGoal({ id: "g-stable", title: "Stabiliser", position: 1 });
+
+  function withActiveGoals(f: ReturnType<typeof fakeJira>) {
+    f.state.sprints = f.state.sprints.map((candidate) =>
+      candidate.id === ACTIVE
+        ? { ...candidate, goal: `🎯 ${RECHERCHE.title}\n- ${STABILITE.title}` }
+        : candidate,
+    );
+    f.state.properties[ACTIVE] = {
+      version: 1,
+      goals: [
+        { id: RECHERCHE.id, title: RECHERCHE.title, color: "goal2", position: 0 },
+        { id: STABILITE.id, title: STABILITE.title, color: "goal4", position: 1 },
+      ],
+      links: { "ABC-101": RECHERCHE.id, "ABC-102": STABILITE.id },
+    };
+    return {
+      sprintId: ACTIVE,
+      baseText: `🎯 ${RECHERCHE.title}\n- ${STABILITE.title}`,
+      baseProperty: structuredClone(f.state.properties[ACTIVE]) as JsonValue,
+      accountId: USER,
+      now: NOW,
+    };
+  }
+
+  it("renommage : E8 sur le sprint actif puis E5, même identifiant, liens et autre ligne gardés", async () => {
+    const f = fakeJira();
+    const base = withActiveGoals(f);
+    const outcome = await writeTextGoals(f.reader, f.writer, {
+      ...base,
+      goals: [{ ...RECHERCHE, title: "Livrer la recherche en 1 clic" }, STABILITE],
+      sprintState: "active",
+    });
+    expect(outcome).toEqual({ kind: "done", confirmed: ["goalText", "goalProperty"] });
+    expect(f.writes.map((write) => [write.kind, "sprintId" in write && write.sprintId])).toEqual([
+      ["sprint.goal", ACTIVE],
+      ["sprintProperty.put", ACTIVE],
+    ]);
+    expect(f.goalOf(ACTIVE)).toBe(`Livrer la recherche en 1 clic\n- ${STABILITE.title}`);
+    expect(f.property(ACTIVE)).toMatchObject({
+      goals: [
+        { id: RECHERCHE.id, title: "Livrer la recherche en 1 clic", color: "goal2", position: 0 },
+        { id: STABILITE.id, title: STABILITE.title, color: "goal4", position: 1 },
+      ],
+      links: { "ABC-101": RECHERCHE.id, "ABC-102": STABILITE.id },
+    });
+  });
+
+  it("sprint relu non actif (clôturé entre-temps) : refus « notActive », rien n'est écrit", async () => {
+    const f = fakeJira();
+    const base = withActiveGoals(f);
+    f.state.sprints = f.state.sprints.map((candidate) =>
+      candidate.id === ACTIVE ? { ...candidate, state: "closed" } : candidate,
+    );
+    const outcome = await writeTextGoals(f.reader, f.writer, {
+      ...base,
+      goals: [{ ...RECHERCHE, title: "Autre" }, STABILITE],
+      sprintState: "active",
+    });
+    expect(outcome).toEqual({ kind: "refused", reason: { reason: "notActive" } });
+    expect(f.writes).toEqual([]);
+  });
+
+  it("sprint futur avec sprintState active : refus « notActive »", async () => {
+    const f = fakeJira();
+    const snapshot = await f.load();
+    const outcome = await writeTextGoals(f.reader, f.writer, {
+      ...textGoalsInput(snapshot, [{ ...PAIEMENT, title: "Autre" }, PANIER]),
+      sprintState: "active",
+    });
+    expect(outcome).toEqual({ kind: "refused", reason: { reason: "notActive" } });
+    expect(f.writes).toEqual([]);
+  });
+
+  it("sans sprintState, le sprint actif reste refusé (planning inchangé)", async () => {
+    const f = fakeJira();
+    const base = withActiveGoals(f);
+    const outcome = await writeTextGoals(f.reader, f.writer, {
+      ...base,
+      goals: [{ ...RECHERCHE, title: "Autre" }, STABILITE],
+    });
+    expect(outcome).toEqual({ kind: "refused", reason: { reason: "notFuture" } });
+    expect(f.writes).toEqual([]);
+  });
+
+  it("texte changé dans Jira : rien n'est écrit", async () => {
+    const f = fakeJira();
+    const base = withActiveGoals(f);
+    f.state.sprints = f.state.sprints.map((candidate) =>
+      candidate.id === ACTIVE ? { ...candidate, goal: "Changé par un collègue" } : candidate,
+    );
+    const outcome = await writeTextGoals(f.reader, f.writer, {
+      ...base,
+      goals: [{ ...RECHERCHE, title: "Autre" }, STABILITE],
+      sprintState: "active",
+    });
+    expect(outcome).toEqual({ kind: "refused", reason: { reason: "goalTextChanged" } });
+    expect(f.writes).toEqual([]);
+  });
+
+  it("zone [id, titre] de la propriété changée : rien n'est écrit", async () => {
+    const f = fakeJira();
+    const base = withActiveGoals(f);
+    f.state.properties[ACTIVE] = {
+      version: 1,
+      goals: [{ id: "g-autre", title: RECHERCHE.title, position: 0 }],
+    };
+    const outcome = await writeTextGoals(f.reader, f.writer, {
+      ...base,
+      goals: [{ ...RECHERCHE, title: "Autre" }, STABILITE],
+      sprintState: "active",
+    });
+    expect(outcome).toEqual({ kind: "refused", reason: { reason: "goalsChanged" } });
+    expect(f.writes).toEqual([]);
+  });
+
+  it("E8 confirmé puis E5 rejeté : partiel, texte confirmé, rien rejoué", async () => {
+    const error = forbidden();
+    const f = fakeJira({ fail: { "sprintProperty.put": error } });
+    const base = withActiveGoals(f);
+    const outcome = await writeTextGoals(f.reader, f.writer, {
+      ...base,
+      goals: [{ ...RECHERCHE, title: "Autre" }, STABILITE],
+      sprintState: "active",
+    });
+    expect(outcome).toEqual({ kind: "partial", confirmed: ["goalText"], error });
+    expect(f.writes.map((write) => write.kind)).toEqual(["sprint.goal", "sprintProperty.put"]);
+  });
+});
+
 // ─── Tickets ─────────────────────────────────────────────────────────────────
 
 const textTarget = (snapshot: PlanningSnapshot, issueKey: string, goalId: string | null) => ({

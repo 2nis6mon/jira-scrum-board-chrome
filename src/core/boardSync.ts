@@ -1,5 +1,6 @@
 import { flaggedFieldId, goalsFieldId, type JiraClient } from "../jira/client";
 import { JiraError } from "../jira/errors";
+import type { JsonValue } from "../jira/json";
 import type { LoadPhase, LoadTrace } from "../jira/loadTrace";
 import type { JiraIssue, JiraIssueType, JiraSprint, JiraUser } from "../jira/models";
 import { parseBoardUrl } from "../jira/site";
@@ -289,11 +290,15 @@ export async function loadSnapshot(input: {
         const value = await measure(trace, "goalSettings", () =>
           reader.sprintProperty(goalSprint.id, SPRINT_PROPERTY_KEYS.goals),
         );
-        return { known: true, document: value === null ? null : decodeSprintGoalDocument(value) };
+        return {
+          known: true,
+          raw: value,
+          document: value === null ? null : decodeSprintGoalDocument(value),
+        };
       } catch (error) {
         if (!(error instanceof JiraError)) throw error;
         if (error.info.kind === "forbidden") goalsReadOnly = true;
-        return { known: false, document: null };
+        return { known: false, raw: null, document: null };
       }
     }),
   );
@@ -304,9 +309,12 @@ export async function loadSnapshot(input: {
     : null;
   const storedTextLinks: Record<number, Record<string, string>> = {};
   const storedTextGoalIds: Record<number, string[]> = {};
+  // Valeur brute lue : base de la zone protégée d'un renommage depuis le board (13.1).
+  const storedGoalProperties: Record<number, JsonValue | null> = {};
   goalSprints.forEach((goalSprint, index) => {
     const entry = documents[index];
     if (!entry?.known) return;
+    storedGoalProperties[goalSprint.id] = entry.raw;
     storedTextLinks[goalSprint.id] = { ...(entry.document?.links ?? {}) };
     storedTextGoalIds[goalSprint.id] = (entry.document?.goals ?? []).map((goal) => goal.id);
   });
@@ -406,6 +414,7 @@ export async function loadSnapshot(input: {
         ...(goalSprintOf ? { goalSprintOf } : {}),
         storedTextLinks,
         storedTextGoalIds,
+        storedGoalProperties,
         goalsOrigin,
         goalIssues,
         swimlaneIssues,

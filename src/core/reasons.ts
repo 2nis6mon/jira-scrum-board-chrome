@@ -56,6 +56,8 @@ export type CoreReason =
  */
 export type PlanningRefusal =
   | { readonly reason: "notFuture" }
+  /** Le sprint de l'objectif renommé depuis le board n'est plus le sprint en cours (13.1). */
+  | { readonly reason: "notActive" }
   | { readonly reason: "goalTextChanged" }
   | { readonly reason: "goalsChanged" }
   | { readonly reason: "invalidGoals" }

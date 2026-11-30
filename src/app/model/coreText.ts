@@ -233,6 +233,8 @@ export function planningRefusalCause(refusal: PlanningRefusal): AppMessage {
   switch (refusal.reason) {
     case "notFuture":
       return message("Ce sprint n'est plus un sprint futur.");
+    case "notActive":
+      return message("Ce sprint n'est plus le sprint en cours.");
     case "goalTextChanged":
       return message("Le texte des objectifs a changé dans Jira depuis son affichage.");
     case "goalsChanged":

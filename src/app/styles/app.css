@@ -972,6 +972,33 @@ button.lane-title[aria-pressed="true"] {
   text-decoration-thickness: 2px;
 }
 
+/* Story 13.1 : crayon « Renommer l'objectif » et champ en place du sprint en cours. */
+.icon-button.lane-rename {
+  width: 24px;
+  height: 24px;
+  margin-left: -4px;
+}
+
+.icon-button.lane-rename[aria-disabled="true"] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input.lane-title-input {
+  flex: 0 1 360px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border: 1px solid var(--goal-ring, var(--in-progress));
+  border-radius: 5px;
+  background: var(--surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  outline: none;
+}
+
 .goal-ring {
   flex: none;
   width: 12px;

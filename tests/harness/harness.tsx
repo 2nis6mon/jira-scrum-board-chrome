@@ -8,6 +8,7 @@
 //                            board-soustaches|board-kanban|board-kanban-vide|ok|xsrf|refuse|session|deconnecte|
 //                            board-chargement|board-planning|board-planning-deux-actifs|
 //                            connexion|recherche-board|
+//                            board-renommer|
 //                            board-reglages[&onglet=board|goals|cardFields|cardColors]
 import { render } from "preact";
 import packageDocument from "../../package.json?raw";
@@ -24,6 +25,7 @@ import {
   boardSiteJira,
   GOALS_DOCUMENT,
   SECOND_BOARD_URL,
+  SPRINT_GOAL_TEXT,
   SPRINT_ISSUES,
   withSecondBoard,
 } from "../support/boardFixture";
@@ -205,6 +207,49 @@ if (scenario.startsWith("board")) {
               request.path !== goalsProperty &&
               !request.path.endsWith(BOARD_PROPERTY_KEYS.teamSettings),
           ).length,
+      },
+    });
+  }
+  if (scenario === "board-renommer") {
+    // Story 13.1 : sprint 42 tenu comme Jira, texte `goal` (E8) et propriété (E5) relus après écriture.
+    const goalsProperty = `/rest/agile/1.0/sprint/42/properties/${SPRINT_PROPERTY_KEYS.goals}`;
+    let goalText = SPRINT_GOAL_TEXT;
+    let stored: unknown = GOALS_DOCUMENT;
+    const sprint = () => ({
+      id: 42,
+      name: "Sprint 42",
+      state: "active",
+      startDate: "2026-09-14T08:00:00.000+0200",
+      endDate: "2026-09-25T18:00:00.000+0200",
+      goal: goalText,
+    });
+    jira
+      .on("GET", "/rest/agile/1.0/board/7/sprint", () => ({
+        status: 200,
+        json: { isLast: true, values: [sprint()] },
+      }))
+      .on("GET", "/rest/agile/1.0/sprint/42", () => ({ status: 200, json: sprint() }))
+      .on("POST", "/rest/agile/1.0/sprint/42", (request) => {
+        goalText = (request.body as { goal: string }).goal;
+        return { status: 200, json: sprint() };
+      })
+      .on("GET", goalsProperty, () => ({ status: 200, json: { value: stored } }))
+      .on("PUT", goalsProperty, (request) => {
+        stored = request.body;
+        return { status: 200 };
+      });
+    Object.assign(window, {
+      __goalRename: {
+        ready: false,
+        goalText: () => goalText,
+        document: () => stored,
+        writes: () =>
+          jira.requests
+            .filter(
+              (request) =>
+                isWriteRequest(request) && !request.path.endsWith(BOARD_PROPERTY_KEYS.teamSettings),
+            )
+            .map((request) => `${request.method} ${request.path}`),
       },
     });
   }
@@ -855,6 +900,10 @@ if (scenario.startsWith("board")) {
         { resync: true },
       );
       const hook = (window as unknown as { __goalPriority: { ready: boolean } }).__goalPriority;
+      hook.ready = true;
+    }
+    if (scenario === "board-renommer") {
+      const hook = (window as unknown as { __goalRename: { ready: boolean } }).__goalRename;
       hook.ready = true;
     }
     if (scenario === "board-statuts") {

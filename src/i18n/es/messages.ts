@@ -442,6 +442,7 @@ export const businessMessagesEs = {
   "{p0} Goal épinglé": "{p0} Goal fijado",
   "{p0} Goals épinglés": "{p0} Goals fijados",
   épinglage: "fijación",
+  objectif: "objetivo",
   "Les Goals épinglés ont été modifiés dans Jira pendant votre sélection.":
     "Los Goals fijados han cambiado en Jira mientras los seleccionabas.",
   "Rien n'a été écrit. La fenêtre montre maintenant la sélection enregistrée dans Jira : refaites vos changements, puis enregistrez.":
@@ -575,6 +576,10 @@ export const businessMessagesEs = {
   tickets: "incidencias",
   "Choisissez un sprint futur à préparer.": "Elige un sprint futuro para prepararlo.",
   "Ce sprint n'est plus un sprint futur.": "Este sprint ya no es futuro.",
+  "Ce sprint n'est plus le sprint en cours.": "Este sprint ya no es el sprint en curso.",
+  "Un autre objectif de ce sprint porte déjà ce titre.":
+    "Otro objetivo de este sprint ya tiene este título.",
+  "Rien n'a été écrit.": "No se ha escrito nada.",
   "Chaque objectif doit avoir un titre sur une seule ligne.":
     "Cada objetivo debe tener un título de una sola línea.",
   "Saisissez les titres sans puce ni numéro au début : la mise en forme est automatique.":

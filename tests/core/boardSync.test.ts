@@ -563,6 +563,11 @@ describe("loadSnapshot", () => {
       expect(first.storedTextLinks).toEqual({ 42: {}, 43: {} });
       // Objectifs bruts de chaque propriété : un sprint sans propriété n'en a aucun.
       expect(first.storedTextGoalIds).toEqual({ 42: ["g-pay"], 43: [] });
+      // Valeur brute de chaque propriété (13.1) : `null` pour un sprint sans propriété.
+      expect(first.storedGoalProperties).toEqual({
+        42: { version: 1, goals: [{ id: "g-pay", title: "Paiement" }], links: {} },
+        43: null,
+      });
       expect(second.storedTextLinks).toEqual({
         42: { "ABC-1": pixel?.id, "ABC-2": "g-pay" },
         43: {},
@@ -595,6 +600,7 @@ describe("loadSnapshot", () => {
       expect(snapshot.storedTextLinks).toEqual({ 42: { "ABC-1": "g-x" } });
       // Lus avant la réconciliation : l'objectif écarté par le texte y figure encore.
       expect(snapshot.storedTextGoalIds).toEqual({ 42: ["g-pay", "g-x"] });
+      expect(Object.keys(snapshot.storedGoalProperties ?? {})).toEqual(["42"]);
       expect(snapshot.goals.map((goal) => goal.id)).not.toContain("g-x");
       expect(snapshot.goalsReadOnly).toBe(false);
     });

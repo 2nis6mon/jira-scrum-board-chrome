@@ -425,6 +425,7 @@ export const businessMessages = {
   "{p0} Goal épinglé": "{p0} pinned Goal",
   "{p0} Goals épinglés": "{p0} pinned Goals",
   épinglage: "pinning",
+  objectif: "goal",
   "Les Goals épinglés ont été modifiés dans Jira pendant votre sélection.":
     "Pinned Goals changed in Jira while you were selecting them.",
   "Rien n'a été écrit. La fenêtre montre maintenant la sélection enregistrée dans Jira : refaites vos changements, puis enregistrez.":
@@ -555,6 +556,10 @@ export const businessMessages = {
   tickets: "issues",
   "Choisissez un sprint futur à préparer.": "Choose a future sprint to prepare.",
   "Ce sprint n'est plus un sprint futur.": "This is no longer a future sprint.",
+  "Ce sprint n'est plus le sprint en cours.": "This is no longer the current sprint.",
+  "Un autre objectif de ce sprint porte déjà ce titre.":
+    "Another goal in this sprint already has this title.",
+  "Rien n'a été écrit.": "Nothing was written.",
   "Chaque objectif doit avoir un titre sur une seule ligne.":
     "Each goal must have a single-line title.",
   "Saisissez les titres sans puce ni numéro au début : la mise en forme est automatique.":

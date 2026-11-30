@@ -9,7 +9,9 @@ import type { JsonObject } from "./json";
  * l'ajout de tickets à un sprint futur et leur retour au backlog (décision du 01/11/2026). Ni
  * dates, nom ou état de sprint ; aucune création de sprint ; démarrage et clôture passent par les
  * fenêtres natives de Jira, hors de cet inventaire. L'estimation d'un ticket pendant la séance
- * (E11, décision de Denis du 02/11/2026) passe par la ressource d'estimation du board.
+ * (E11, décision de Denis du 02/11/2026) passe par la ressource d'estimation du board. Le texte
+ * `goal` (E8) s'écrit aussi sur le sprint actif, pour renommer un objectif depuis le board
+ * (décision de Denis du 30/11/2026, story 13.1) : sprint relu actif, aucun autre champ.
  *
  * Catégories validées : propriété de sprint, lien ticket↔Goal, transition, rang, gestes du Sprint
  * Planning (texte `goal`, ajout au sprint, retour au backlog), et (validée par

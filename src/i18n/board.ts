@@ -176,6 +176,11 @@ export const boardMessages = {
   "Replier {name}": "Collapse {name}",
   "Afficher tous les objectifs": "Show all goals",
   "N'afficher que cet objectif": "Show only this goal",
+  "Renommer l'objectif": "Rename goal",
+  "Renommer l'objectif {name}": "Rename goal {name}",
+  "Nouveau titre de l'objectif {name}": "New title for goal {name}",
+  "Renommage impossible : il faut « Gérer les sprints » sur les projets du board, ou être administrateur de Jira.":
+    "Cannot rename: you need “Manage sprints” on the board’s projects, or Jira administration.",
   "Les tickets de ces types rejoignent leur objectif en priorité. Sans objectif visible, ils reviennent ici.":
     "Issues of these types appear in their goal first. Without a visible goal, they return here.",
   "Par défaut": "Default",

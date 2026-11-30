@@ -15,7 +15,8 @@ projet : [README](README.md). Éviter les copies entre documents. L'historique d
 
 - Écritures métier limitées aux transitions, rang, liens ticket ↔ Goal, propriétés de sprint/board
   et gestes du Sprint Planning (texte `goal`, ajout de tickets au sprint en préparation, retour au backlog,
-  estimation d'un ticket dans le champ du board, décision du 02/11/2026).
+  estimation d'un ticket dans le champ du board, décision du 02/11/2026) ; texte `goal` du sprint en cours
+  pour renommer un objectif depuis le board (décision du 30/11/2026, story 13.1).
   Le diagnostic peut écrire puis supprimer sa propriété technique. Aucun nouvel endpoint
   d'écriture, hôte, droit Chrome ou assouplissement de CSP sans décision produit explicite et
   vérification du contrat Atlassian. Ne pas inventer d'API.

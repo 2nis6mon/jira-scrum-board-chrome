@@ -12,6 +12,7 @@ export {
   errorMessage,
   goalsIssueMessage,
   goalsWarningMessage,
+  planningOutcomeMessage,
   TEAM_FAMILY_LABEL,
 } from "./coreText";
 
