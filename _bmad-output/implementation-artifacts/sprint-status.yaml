@@ -155,7 +155,7 @@ development_status:
 
   # Ex-12.5, sortie de l'Epic 12 (Denis, 30/11/2026).
   epic-13: backlog
-  13-1-renommer-un-objectif-du-sprint-en-cours: backlog
+  13-1-renommer-un-objectif-du-sprint-en-cours: ready-for-dev
   epic-13-retrospective: optional
 action_items:
   - id: "epic-1-retro-item-1-faire-attendre-la-porte-d-écriture-et-la"
