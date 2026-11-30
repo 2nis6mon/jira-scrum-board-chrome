@@ -166,7 +166,7 @@ FR33: Epic 11 - CI GitLab équivalente à la CI GitHub
 FR34: Epic 11 - Poste de travail, agents et documentation sur GitLab
 FR35: Epic 11 - Changement d'adresse du site, si décidé
 FR36: Epic 12 - Sprint Planning et Sprint Board à la mesure des droits Jira
-FR37: Epic 12 - Renommer un objectif du sprint en cours sans perdre ses tickets
+FR37: Epic 13 - Renommer un objectif du sprint en cours sans perdre ses tickets
 ## Epic List
 
 Ordre : l'Epic 1 précède les Epics 2, 3 et 6, qui écrivent dans Jira ; les Epics 4, 5 et 7 peuvent démarrer indépendamment.
@@ -227,9 +227,14 @@ Le code de l'extension quitte GitHub pour le GitLab de l'entreprise, sans être 
 *Notes :* créé le 25/11/2026 (Denis, table ronde). Aucun changement de l'extension. Les stories 11.1 à 11.3 peuvent démarrer tout de suite. Le dépôt GitLab existe (constat du 25/11/2026) : sa seule branche est `develop`, il n'a pas de `main` (story 11.10). La propriété du code (éditeur Store, contact, licence) relève de l'Epic 5, pas de cette epic.
 
 ### Epic 12: Sprint Planning V2
-Le Sprint Planning et le Sprint Board ne proposent plus un geste que Jira refuserait : chaque geste désactivé dit pourquoi, l'entrée du planning se ferme sans le droit de gérer les sprints, et un sprint futur non modifiable reste une source de tickets. L'équipe renomme un objectif du sprint en cours sans que ses tickets le perdent.
-**FRs covered:** FR36, FR37
-*Notes :* créé le 25/11/2026 (Denis) à la clôture de l'Epic 8, avec ses stories non faites : 8.36 à 8.39, devenues 12.1 à 12.4 (spec de la 12.3 prête). Droits : lectures seules (`mypermissions`, `board/{id}/project`), aucune nouvelle route ni écriture ; textes en fr/en/es. Complété le 26/11/2026 (Denis) par la story 12.5, renommer un objectif du sprint en cours, qui étend E8 (texte `goal`, déjà à l'inventaire) au sprint actif sur décision produit.
+Le Sprint Planning et le Sprint Board ne proposent plus un geste que Jira refuserait : chaque geste désactivé dit pourquoi, l'entrée du planning se ferme sans le droit de gérer les sprints, et un sprint futur non modifiable reste une source de tickets.
+**FRs covered:** FR36
+*Notes :* créé le 25/11/2026 (Denis) à la clôture de l'Epic 8, avec ses stories non faites : 8.36 à 8.39, devenues 12.1 à 12.4 (spec de la 12.3 prête). Droits : lectures seules (`mypermissions`, `board/{id}/project`), aucune nouvelle route ni écriture ; textes en fr/en/es. La story 12.5, ajoutée le 26/11/2026, devient la 13.1 (Epic 13) le 30/11/2026 (Denis).
+
+### Epic 13: Renommer un objectif pendant le sprint
+L'équipe renomme un objectif du sprint en cours depuis le Sprint Board sans que ses tickets le perdent.
+**FRs covered:** FR37
+*Notes :* créé le 30/11/2026 (Denis) en sortant la story 12.5 de l'Epic 12, sujet distinct du Sprint Planning V2 ; elle devient la 13.1. Étend E8 (texte `goal`, déjà à l'inventaire) au sprint actif sur décision produit. Indépendant des autres epics.
 
 ## Epic 1: Des écritures Jira sûres et cohérentes
 
@@ -2060,7 +2065,7 @@ Suite du Sprint Planning livré par l'Epic 8 (terminée le 25/11/2026, décision
 
 Reprises de l'Epic 8, numéros changés le 25/11/2026 : 8.36 → 12.1, 8.37 → 12.2, 8.38 → 12.3 (spec prête, renommée `spec-12-3-…`), 8.39 → 12.4. Les commits, la rétrospective et le contexte de l'Epic 8 gardent les anciens numéros.
 
-Ordre : 12.3 (droits d'un ticket, lecture commune), 12.4 (même lecture sur le Sprint Board), 12.1 (sprint futur non modifiable, s'appuie sur 12.3), 12.2 (entrée fermée sans droit, essai avec un compte sans droit). La 12.5 (renommer un objectif du sprint en cours, ajoutée le 26/11/2026) ne dépend d'aucune autre et peut se jouer à tout moment, après la décision produit qu'elle demande. Règle reprise de la story 8.42 : la logique des droits va dans `src/core/sprintPermissions.ts`, le modèle ne fait que la brancher ; l'écran du planning est déjà rangé par zone (8.42).
+Ordre : 12.3 (droits d'un ticket, lecture commune), 12.4 (même lecture sur le Sprint Board), 12.1 (sprint futur non modifiable, s'appuie sur 12.3), 12.2 (entrée fermée sans droit, essai avec un compte sans droit). La 12.5 (renommer un objectif du sprint en cours) est devenue la 13.1 (Epic 13) le 30/11/2026. Règle reprise de la story 8.42 : la logique des droits va dans `src/core/sprintPermissions.ts`, le modèle ne fait que la brancher ; l'écran du planning est déjà rangé par zone (8.42).
 
 ### Story 12.1: Planifier les tickets d'un sprint futur que je ne peux pas modifier
 
@@ -2160,9 +2165,13 @@ So that je ne découvre pas le refus de Jira en déplaçant la carte.
 
 *Notes :* réutilise la lecture des droits de ticket de la 12.3 ; coût au chargement du board (une requête par projet) à mesurer, le board étant livré.
 
-### Story 12.5: Renommer un objectif du sprint en cours
+## Epic 13: Renommer un objectif pendant le sprint
 
-*Type : évolution, demandée par Denis le 26/11/2026. Mode « texte du sprint » seulement.*
+Sujet distinct du Sprint Planning V2 (Denis, 30/11/2026) : la story 12.5, réservée le 26/11/2026 dans l'Epic 12, devient la 13.1. Le commit de réservation `62ff9da` garde l'ancien numéro. Aucune nouvelle route : E8 (texte `goal`) est déjà à l'inventaire de `src/jira/writes.ts`. Ne dépend d'aucune autre epic ; démarre après la décision produit de la story 13.1. Le renommage fait directement dans Jira (« Objectif renommé ? Garder ses tickets ») fera l'objet d'une story de cette epic si le besoin se confirme.
+
+### Story 13.1: Renommer un objectif du sprint en cours
+
+*Ex-12.5.* *Type : évolution, demandée par Denis le 26/11/2026. Mode « texte du sprint » seulement.*
 
 *Constat (code au 26/11/2026) :* sur le Sprint Board, un objectif texte se renomme seulement dans Jira (manuel : « Pour renommer ou ajouter un objectif, modifiez ce texte dans Jira »). Or la réconciliation (`reconcileSprintGoals`, `src/core/sprintGoals.ts`) retrouve un objectif par son titre exact : un titre changé dans Jira devient un objectif nouveau, l'ancien disparaît, ses tickets s'affichent sans objectif et leur lien est retiré de la propriété au geste suivant. Le Sprint Planning sait déjà renommer en gardant l'identifiant (`writeTextGoals`, `src/core/sprintPlanning.ts` : E8 puis E5), mais seulement pour le sprint en préparation (`futureSprint`).
 
