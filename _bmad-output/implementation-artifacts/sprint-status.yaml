@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 10-31-2026 09:00
-last_updated: 11-30-2026 17:00
+last_updated: 11-30-2026 14:13
 project: Sprint Goals Board pour Jira
 project_key: NOKEY
 tracking_system: file-system
@@ -156,7 +156,7 @@ development_status:
   # Ex-12.5, sortie de l'Epic 12 (Denis, 30/11/2026).
   epic-13: in-progress
   13-1-renommer-un-objectif-du-sprint-en-cours: done
-  epic-13-retrospective: optional
+  epic-13-retrospective: done
 action_items:
   - id: "epic-1-retro-item-1-faire-attendre-la-porte-d-écriture-et-la"
     epic: 1
@@ -387,3 +387,40 @@ action_items:
     owner: "dev"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-8-retro-2026-11-24.md"
+  - id: "epic-13-retro-item-34-mettre-epics-md-story-13-1-en-accord-ban"
+    epic: 13
+    action: "Mettre epics.md (story 13.1) en accord : banc verify:drag (scénario board-renommer),
+      pas verify:jira (S1)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-11-30.md"
+  - id: "epic-13-retro-item-35-avis-ou-champ-désactivé-quand-le-renomma"
+    epic: 13
+    action: "Avis ou champ désactivé quand le renommage est ignoré pendant une autre
+      écriture (R1) ; vider le cache des droits du renommage à l actualisation du
+      board (A4)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-11-30.md"
+  - id: "epic-13-retro-item-36-une-seule-fonction-pour-le-résultat-du-j"
+    epic: 13
+    action: "Une seule fonction pour le résultat du journal d un geste du planning
+      et un seul isSessionLost dans src/app (A2)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-11-30.md"
+  - id: "epic-13-retro-item-37-à-la-planification-vérifier-que-le-banc"
+    epic: 13
+    action: "À la planification, vérifier que le banc Chrome cité affiche l écran
+      touché et citer les invariants des écritures voisines de la même propriété (P1,
+      P2)"
+    owner: "dev"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-11-30.md"
+  - id: "epic-13-retro-item-38-trancher-le-titre-d-un-objectif-renommé"
+    epic: 13
+    action: "Trancher le titre d un objectif renommé dans le bilan de l Epic 9 : titre
+      à la fermeture ou titre actuel (S3)"
+    owner: "Denis"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-13-retro-2026-11-30.md"
