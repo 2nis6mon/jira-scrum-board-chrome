@@ -1845,11 +1845,7 @@ So that il disparaît avec le sprint et que le bilan sache ce qui était masqué
 **When** il est vérifié
 **Then** tests de `core` (encodage, fusion, conflit, champ conservé par les autres écritures, ancienne liste), tous les bancs Chrome de la CI (l'en-tête d'objectif est partagé avec le planning), textes en fr/en/es, manuel et guides EN/ES ; essai sur le sandbox avec l'accord de Denis
 
-*Décisions (Denis, 30/11/2026) :* droit du geste = modifier le sprint (règle de 0.43.1) ; pas de report du masquage dans le sprint suivant.
-
-*Questions ouvertes (Denis) :*
-- Objectif d'un sprint d'un autre board : garder le masquage dans la liste du board (proposé), ou ne plus le permettre ?
-- Faut-il, une fois la story livrée, retirer de `hiddenGoalIds` les identifiants d'objectifs texte qui n'existent plus ? (Proposé : non, aucune écriture automatique ; la liste reste lue pour les données anciennes.)
+*Décisions (Denis, 30/11/2026) :* droit du geste = modifier le sprint (règle de 0.43.1) ; pas de report du masquage dans le sprint suivant ; un objectif d'un sprint d'un autre board garde son masquage dans la liste du board ; `hiddenGoalIds` n'est pas nettoyé (aucune écriture automatique, la liste reste lue pour les données anciennes).
 
 *Notes :* exception à la lecture seule de l'epic, décidée avec la story (Denis, 30/11/2026). Discussion d'origine : le masquage par board est stocké au mauvais niveau pour un objectif texte, et ne laisse pas d'historique au bilan. Précède la story 9.2, qui lit le masquage du sprint fermé. Indépendante des stories 9.1, 9.7 et 9.8.
 
