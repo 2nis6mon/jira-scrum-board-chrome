@@ -1806,7 +1806,7 @@ So that il disparaît avec le sprint et que le bilan sache ce qui était masqué
 
 **Acceptance Criteria:**
 
-**Given** la décision produit de Denis d'enregistrer le masquage d'un objectif texte dans la propriété de son sprint (E5, `PUT /rest/agile/1.0/sprint/{id}/properties/com.scrumboardmac.sprintgoals.v1`, déjà à l'inventaire), et le droit retenu pour ce geste
+**Given** la décision produit de Denis d'enregistrer le masquage d'un objectif texte dans la propriété de son sprint (E5, `PUT /rest/agile/1.0/sprint/{id}/properties/com.scrumboardmac.sprintgoals.v1`, déjà à l'inventaire), avec le droit de modifier le sprint (Denis, 30/11/2026)
 **When** la story démarre
 **Then** la règle « Écritures métier » d'AGENTS.md, `docs/technique/securite.md` (E5), `docs/technique/donnees.md` (format de `sprintgoals.v1`) et les notes de cet epic disent que le masquage d'un objectif texte s'écrit dans son sprint ; aucune nouvelle route, aucune nouvelle clé de propriété
 
@@ -1825,13 +1825,17 @@ So that il disparaît avec le sprint et que le bilan sache ce qui était masqué
 **When** je ferme ou rouvre son œil
 **Then** rien ne change : le masquage reste dans `hiddenGoalIds` du board (E6, `canEdit`), y compris le masquage automatique d'un Goal arrivé par un seul ticket ; l'extension n'écrit jamais dans le sprint d'une autre équipe
 
-**Given** un utilisateur sans le droit retenu (proposé : modifier le sprint, règle de 0.43.1, comme le rattachement d'un ticket en mode texte, au lieu de `canEdit` du board)
+**Given** un utilisateur sans le droit de modifier le sprint de l'objectif (règle de 0.43.1 : ni administrateur, ni « Gérer les sprints » sur les projets du board ; décision de Denis du 30/11/2026, comme le rattachement d'un ticket en mode texte ; `canEdit` du board n'entre plus en jeu pour un objectif texte)
 **When** il affiche l'en-tête de l'objectif
 **Then** l'œil est désactivé avec sa raison ; droits indécidables : le geste part, une seule tentative, refus de Jira affiché
 
-**Given** un geste qui réécrit les objectifs texte (renommage 13.1, gestes du planning, report de la 8.7 et de la 9.8)
+**Given** un geste qui réécrit les objectifs texte d'un sprint (renommage 13.1, gestes du planning)
 **When** l'objectif garde son identifiant dans le même sprint
 **Then** son champ `hidden` est conservé
+
+**Given** un objectif masqué non atteint, ou sans ticket, à la clôture
+**When** le report de la 8.7 ou de la 9.8 le recopie dans le sprint suivant
+**Then** il y arrive visible : le champ `hidden` n'est pas recopié (décision de Denis du 30/11/2026), et le masquage reste dans le sprint clos, où le bilan le lit
 
 **Given** un sprint fermé
 **When** le bilan est calculé (story 9.2)
@@ -1841,9 +1845,9 @@ So that il disparaît avec le sprint et que le bilan sache ce qui était masqué
 **When** il est vérifié
 **Then** tests de `core` (encodage, fusion, conflit, champ conservé par les autres écritures, ancienne liste), tous les bancs Chrome de la CI (l'en-tête d'objectif est partagé avec le planning), textes en fr/en/es, manuel et guides EN/ES ; essai sur le sandbox avec l'accord de Denis
 
+*Décisions (Denis, 30/11/2026) :* droit du geste = modifier le sprint (règle de 0.43.1) ; pas de report du masquage dans le sprint suivant.
+
 *Questions ouvertes (Denis) :*
-- Droit du geste : « modifier le sprint » (comme le rattachement texte, public plus large que les administrateurs du board), ou garder `canEdit` du board ?
-- Report de la 8.7 et de la 9.8 : un objectif masqué reporté dans le sprint suivant reste-t-il masqué ? (Par défaut, non : il arrive dans un sprint où son masquage n'est pas écrit.)
 - Objectif d'un sprint d'un autre board : garder le masquage dans la liste du board (proposé), ou ne plus le permettre ?
 - Faut-il, une fois la story livrée, retirer de `hiddenGoalIds` les identifiants d'objectifs texte qui n'existent plus ? (Proposé : non, aucune écriture automatique ; la liste reste lue pour les données anciennes.)
 
