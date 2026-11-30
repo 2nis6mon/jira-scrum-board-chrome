@@ -154,7 +154,7 @@ development_status:
   epic-12-retrospective: optional
 
   # Ex-12.5, sortie de l'Epic 12 (Denis, 30/11/2026).
-  epic-13: in-progress
+  epic-13: done
   13-1-renommer-un-objectif-du-sprint-en-cours: done
   epic-13-retrospective: done
 action_items:
